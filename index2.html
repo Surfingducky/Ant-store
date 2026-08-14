@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antastic Ants</title>
+    
+    <style>
+        /* Base page styling */
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f2ede4;
+            color: #333; 
+            overflow-x: hidden;
+        }
+        
+        /* Container for background crawling ants */
+        #ant-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none; 
+            z-index: -1; 
+            overflow: hidden;
+        }
+
+        /* Worker ant styling (Small - 28px) */
+        .crawling-ant {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            opacity: 0.6;
+        }
+
+        /* Soldier ant styling (Medium - 45px) */
+        .soldier-ant {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            opacity: 0.8;
+        }
+
+        /* Queen ant styling (Large - 80px) */
+        .queen-ant {
+            position: absolute;
+            width: 80px; 
+            height: 80px; 
+            opacity: 0.9;
+            transition: left 6s linear, top 6s linear, transform 0.5s ease-in-out;
+        }
+
+        /* Egg styling */
+        .ant-egg {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            background-color: #fffdd0;
+            border: 1px solid #a89f8d;
+            border-radius: 50%;
+            opacity: 0.9;
+            transform: rotate(30deg);
+        }
+
+        /* Food Corner styling */
+        .food-corner {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 90px;
+            height: 90px;
+            border: 2px dashed #a89f8d;
+            border-radius: 50%;
+            background-color: rgba(168, 159, 141, 0.1);
+        }
+
+        .insect-part {
+            position: absolute;
+            border-radius: 40%;
+            z-index: -1;
+        }
+
+        /* Biting animation effect on insects */
+        @keyframes biteShake {
+            0% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 2px red); }
+            20% { transform: translate(-3px, 2px) scale(0.95); filter: drop-shadow(0 0 6px red); }
+            40% { transform: translate(3px, -2px) scale(1.05); filter: drop-shadow(0 0 2px red); }
+            60% { transform: translate(-3px, -1px) scale(0.95); filter: drop-shadow(0 0 8px red); }
+            80% { transform: translate(2px, 2px) scale(1); filter: drop-shadow(0 0 3px red); }
+            100% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 2px red); }
+        }
+
+        .biting-insect {
+            animation: biteShake 0.15s infinite;
+        }
+
+        /* Top banner */
+        header { 
+            background-color: #4a3b32; 
+            color: white; 
+            padding: 20px; 
+            text-align: center; 
+            position: relative;
+        }
+        
+        .container { 
+            max-width: 900px; 
+            margin: 20px auto; 
+            padding: 20px; 
+        }
+        
+        .gallery { 
+            display: flex; 
+            gap: 20px; 
+            margin-bottom: 40px; 
+            flex-wrap: wrap; 
+        }
+        
+        .product { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            flex: 1; 
+            min-width: 220px;
+            text-align: center; 
+        }
+
+        .product.hidden-product {
+            display: none !important;
+        }
+        
+        form { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+        }
+        
+        input, textarea { 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            width: 100%; 
+            box-sizing: border-box; 
+        }
+        
+        button { 
+            background-color: #4a3b32; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 16px;
+        }
+        
+        button:hover { 
+            background-color: #634f43; 
+        }
+
+        /* SECRET ADMIN STYLES */
+        #secret-btn {
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 11px;
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+
+        #secret-btn:hover {
+            color: rgba(255, 255, 255, 0.8);
+            background: none;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .admin-modal-content {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 650px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        }
+
+        .admin-modal-content h2 {
+            margin-top: 0;
+            color: #4a3b32;
+        }
+
+        .admin-product-item {
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            background: #fdfbf7;
+        }
+
+        .admin-product-item label {
+            font-weight: bold;
+            font-size: 13px;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            align-items: center;
+        }
+
+        .visibility-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-admin-btn {
+            background-color: #c62828;
+            margin-top: 15px;
+        }
+
+        .close-admin-btn:hover {
+            background-color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ant-container">
+        <div class="food-corner" title="Food Storage Corner"></div>
+    </div>
+
+    <header>
+        <h1>Antastic ants</h1>
+        <p>Start your ant colony today!</p>
+        <button id="secret-btn" onclick="openPasscodePrompt()">🔒 Admin</button>
+    </header>
+
+    <div class="container">
+        
+        <h2>Available Queens</h2>
+        
+        <div class="gallery" id="product-gallery">
+            <div class="product" id="product-1">
+                <img src="https://placehold.co/400x300/4a3b32/FFF?text=Green-headed+Ant" alt="Green-headed Queen Ant" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px;">
+                <h3 class="prod-title">Green headed ant</h3>
+                <p class="prod-desc">Neon green and is sick.</p>
+                <p><strong>$<span class="prod-price">35.00</span></strong></p>
+            </div>
+            
+            <div class="product" id="product-2">
+                <img src="https://placehold.co/400x300/4a3b32/FFF?text=Camponotus+Ant" alt="Camponotus Queen Ant" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px;">
+                <h3 class="prod-title">Camponotus</h3>
+                <p class="prod-desc">Big and fun to keep.</p>
+                <p><strong>$<span class="prod-price">20.00</span></strong></p>
+            </div>
+
+            <div class="product" id="product-3">
+                <img src="https://placehold.co/400x300/4a3b32/FFF?text=Sugar+Ant" alt="Sugar Queen Ant" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px;">
+                <h3 class="prod-title">Sugar Ant</h3>
+                <p class="prod-desc">Super fast and loves sweet honey water!</p>
+                <p><strong>$<span class="prod-price">15.00</span></strong></p>
+            </div>
+        </div>
+
+        <h2>Order / Contact Us</h2>
+        
+        <form action="https://mail.google.com/mail/" method="GET" target="_blank">
+            <input type="hidden" name="view" value="cm">
+            <input type="hidden" name="fs" value="1">
+            <input type="hidden" name="to" value="nirvikkoirala@gmail.com">
+            <input type="hidden" name="su" value="New Queen Ant Inquiry">
+
+            <label for="message">Your Info & Which queen are you interested in?</label>
+            <textarea id="message" name="body" rows="6" placeholder="Please include your name, email, and the queen you want to order!" required></textarea>
+
+            <button type="submit">Open in Gmail</button>
+        </form>
+
+    </div>
+
+    <div id="passcode-modal" class="modal-overlay">
+        <div class="admin-modal-content" style="max-width: 350px; text-align: center;">
+            <h2>Owner Access</h2>
+            <p>Enter secret access code:</p>
+            <input type="password" id="passcode-input" placeholder="Enter code" style="text-align: center; font-size: 18px; margin-bottom: 15px;">
+            <p id="passcode-error" style="color: red; font-size: 13px; display: none;">Incorrect secret code!</p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="submitPasscode()">Unlock</button>
+                <button onclick="closePasscodeModal()" style="background-color: #888;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-modal" class="modal-overlay">
+        <div class="admin-modal-content">
+            <h2>⚙️ Owner Admin Panel</h2>
+            
+            <div style="background: #eef7ee; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #c8e6c9;">
+                <h3 style="margin-top: 0; color: #2e7d32;">➕ Add New Queen</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="text" id="new-prod-img" placeholder="Image URL (e.g. https://...)">
+                    <input type="text" id="new-prod-title" placeholder="Ant Name">
+                    <input type="text" id="new-prod-desc" placeholder="Description">
+                    <input type="text" id="new-prod-price" placeholder="Price (e.g. 25.00)">
+                </div>
+                <button onclick="addNewProduct()" style="background-color: #2e7d32; margin-top: 10px; width: 100%;">Add Product to Store</button>
+            </div>
+
+            <p>Modify existing queens:</p>
+            <hr style="margin-bottom: 15px; border: 0; border-top: 1px solid #ccc;">
+
+            <div id="admin-products-list"></div>
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #ccc;">
+            
+            <h3>Set New Secret Code</h3>
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+                <input type="password" id="new-code-input" placeholder="New Secret Code" style="max-width: 200px;">
+                <button onclick="changeSecretCode()" style="padding: 8px 15px;">Update Code</button>
+            </div>
+
+            <button class="close-admin-btn" onclick="closeAdminModal()">Save & Exit Admin</button>
+        </div>
+    </div>
+
+    <script>
+        // --- SECRET ADMIN SYSTEM ---
+        let secretCode = localStorage.getItem('antastic_secret_code') || '1234'; 
+
+        function openPasscodePrompt() {
+            document.getElementById('passcode-input').value = '';
+            document.getElementById('passcode-error').style.display = 'none';
+            document.getElementById('passcode-modal').style.display = 'flex';
+        }
+
+        function closePasscodeModal() {
+            document.getElementById('passcode-modal').style.display = 'none';
+        }
+
+        function submitPasscode() {
+            const input = document.getElementById('passcode-input').value;
+            if (input === secretCode) {
+                closePasscodeModal();
+                openAdminPanel();
+            } else {
+                document.getElementById('passcode-error').style.display = 'block';
+            }
+        }
+
+        function openAdminPanel() {
+            buildAdminEditor();
+            document.getElementById('admin-modal').style.display = 'flex';
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').style.display = 'none';
+        }
+
+        function changeSecretCode() {
+            const newCode = document.getElementById('new-code-input').value.trim();
+            if (newCode) {
+                secretCode = newCode;
+                localStorage.setItem('antastic_secret_code', newCode);
+                alert('Secret code updated successfully!');
+                document.getElementById('new-code-input').value = '';
+            } else {
+                alert('Please enter a valid code.');
+            }
+        }
+
+        // --- NEW FEATURE: ADD NEW PRODUCT ---
+        function addNewProduct() {
+            const imgUrl = document.getElementById('new-prod-img').value;
+            const title = document.getElementById('new-prod-title').value || 'New Ant';
+            const desc = document.getElementById('new-prod-desc').value || 'Description here.';
+            const price = document.getElementById('new-prod-price').value || '0.00';
+            
+            if(!imgUrl) {
+                alert("Please paste an Image URL to add a new product.");
+                return;
+            }
+
+            const gallery = document.getElementById('product-gallery');
+            const newId = 'product-' + Date.now(); // Create a unique ID
+
+            const newProd = document.createElement('div');
+            newProd.className = 'product';
+            newProd.id = newId;
+            newProd.innerHTML = `
+                <img src="${imgUrl}" alt="${title}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px;">
+                <h3 class="prod-title">${title}</h3>
+                <p class="prod-desc">${desc}</p>
+                <p><strong>$<span class="prod-price">${price}</span></strong></p>
+            `;
+            
+            gallery.appendChild(newProd);
+            saveState(); // Save the new setup to storage
+            buildAdminEditor(); // Refresh the admin list
+            
+            // Clear inputs for the next one
+            document.getElementById('new-prod-img').value = '';
+            document.getElementById('new-prod-title').value = '';
+            document.getElementById('new-prod-desc').value = '';
+            document.getElementById('new-prod-price').value = '';
+            
+            alert("New queen added successfully!");
+        }
+
+        // --- NEW FEATURE: DELETE PRODUCT ---
+        function removeProduct(id) {
+            if(confirm("Are you sure you want to permanently delete this product?")) {
+                const prod = document.getElementById(id);
+                if(prod) prod.remove();
+                saveState();
+                buildAdminEditor();
+            }
+        }
+
+        function buildAdminEditor() {
+            const list = document.getElementById('admin-products-list');
+            list.innerHTML = '';
+
+            const products = document.querySelectorAll('.product');
+            products.forEach((prod, index) => {
+                const title = prod.querySelector('.prod-title').innerText;
+                const desc = prod.querySelector('.prod-desc').innerText;
+                const price = prod.querySelector('.prod-price').innerText;
+                const imgSrc = prod.querySelector('img').src; 
+                const isHidden = prod.classList.contains('hidden-product');
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'admin-product-item';
+                itemDiv.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong>${title} (Product #${index + 1})</strong>
+                        <label class="visibility-toggle">
+                            <input type="checkbox" ${!isHidden ? 'checked' : ''} onchange="toggleProductVisibility('${prod.id}', this.checked)">
+                            Visible to Customers
+                        </label>
+                    </div>
+                    
+                    <label>Image URL:</label>
+                    <input type="text" value="${imgSrc}" oninput="updateProductImage('${prod.id}', this.value)">
+
+                    <label>Title:</label>
+                    <input type="text" value="${title}" oninput="updateProductField('${prod.id}', '.prod-title', this.value)">
+
+                    <label>Description:</label>
+                    <input type="text" value="${desc}" oninput="updateProductField('${prod.id}', '.prod-desc', this.value)">
+
+                    <label>Price ($):</label>
+                    <input type="text" value="${price}" oninput="updateProductField('${prod.id}', '.prod-price', this.value)">
+
+                    <button onclick="removeProduct('${prod.id}')" style="background-color: #c62828; color: white; padding: 5px 10px; margin-top: 12px; font-size: 13px; width: 100%;">🗑️ Delete Product</button>
+                `;
+                list.appendChild(itemDiv);
+            });
+        }
+
+        function toggleProductVisibility(productId, isVisible) {
+            const prod = document.getElementById(productId);
+            if (isVisible) {
+                prod.classList.remove('hidden-product');
+            } else {
+                prod.classList.add('hidden-product');
+            }
+            saveState();
+        }
+
+        function updateProductField(productId, selector, newValue) {
+            const prod = document.getElementById(productId);
+            const target = prod.querySelector(selector);
+            if (target) {
+                target.innerText = newValue;
+            }
+            saveState();
+        }
+
+        function updateProductImage(productId, newUrl) {
+            const prod = document.getElementById(productId);
+            const img = prod.querySelector('img');
+            if (img) {
+                img.src = newUrl;
+            }
+            saveState();
+        }
+
+        // --- UPGRADED SAVING SYSTEM ---
+        function saveState() {
+            const data = [];
+            document.querySelectorAll('.product').forEach(prod => {
+                const img = prod.querySelector('img');
+                data.push({
+                    id: prod.id,
+                    title: prod.querySelector('.prod-title').innerText,
+                    desc: prod.querySelector('.prod-desc').innerText,
+                    price: prod.querySelector('.prod-price').innerText,
+                    imgSrc: img ? img.src : '',
+                    hidden: prod.classList.contains('hidden-product')
+                });
+            });
+            localStorage.setItem('antastic_products_data', JSON.stringify(data));
+        }
+
+        // --- UPGRADED LOADING SYSTEM ---
+        function loadSavedState() {
+            const saved = localStorage.getItem('antastic_products_data');
+            if (!saved) return;
+            try {
+                const data = JSON.parse(saved);
+                const gallery = document.getElementById('product-gallery');
+                
+                // 1. Update existing products and add completely new ones
+                data.forEach(item => {
+                    let prod = document.getElementById(item.id);
+                    if (!prod) {
+                        // Product exists in memory but not in HTML, so create it!
+                        prod = document.createElement('div');
+                        prod.className = 'product';
+                        prod.id = item.id;
+                        prod.innerHTML = `
+                            <img src="${item.imgSrc}" alt="${item.title}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px;">
+                            <h3 class="prod-title">${item.title}</h3>
+                            <p class="prod-desc">${item.desc}</p>
+                            <p><strong>$<span class="prod-price">${item.price}</span></strong></p>
+                        `;
+                        gallery.appendChild(prod);
+                    } else {
+                        // Update existing HTML product with saved data
+                        prod.querySelector('.prod-title').innerText = item.title;
+                        prod.querySelector('.prod-desc').innerText = item.desc;
+                        prod.querySelector('.prod-price').innerText = item.price;
+                        const img = prod.querySelector('img');
+                        if (img && item.imgSrc) img.src = item.imgSrc;
+                    }
+                    
+                    // Handle Visibility
+                    if (item.hidden) {
+                        prod.classList.add('hidden-product');
+                    } else {
+                        prod.classList.remove('hidden-product');
+                    }
+                });
+
+                // 2. Remove products from HTML if they were deleted in the admin panel
+                const savedIds = data.map(d => d.id);
+                document.querySelectorAll('.product').forEach(prod => {
+                    if (!savedIds.includes(prod.id)) {
+                        prod.remove();
+                    }
+                });
+
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        // Initialize saved store configuration
+        loadSavedState();
+
+        // --- WORKER ANT SVG ---
+        function getWorkerSVG(color) {
+            return `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                    <g fill="${color}">
+                        <circle cx="40" cy="20" r="4"/>
+                        <path d="M38 18 Q34 12 30 12 M42 18 Q46 12 50 12" stroke="${color}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="40" cy="32" rx="3.5" ry="5"/>
+                        <path d="M37 29 Q28 25 24 20 M43 29 Q52 25 56 20" stroke="${color}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        <path d="M37 32 Q26 32 22 34 M43 32 Q54 32 58 34" stroke="${color}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        <path d="M37 35 Q28 42 24 48 M43 35 Q52 42 56 48" stroke="${color}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="40" cy="48" rx="6" ry="9"/>
+                    </g>
+                </svg>
+            `;
+        }
+
+        // --- SOLDIER ANT SVG ---
+        function getSoldierSVG(color) {
+            return `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                    <g fill="${color}">
+                        <circle cx="40" cy="22" r="7"/>
+                        <path d="M34 16 Q28 8 24 12 Q32 16 35 19 Z" fill="${color}"/>
+                        <path d="M46 16 Q52 8 56 12 Q48 16 45 19 Z" fill="${color}"/>
+                        <path d="M36 16 Q30 8 24 8 M44 16 Q50 8 56 8" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="40" cy="35" rx="5" ry="7"/>
+                        <path d="M36 31 Q26 26 20 20 M44 31 Q54 26 60 20" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <path d="M36 35 Q23 35 18 38 M44 35 Q57 35 62 38" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <path d="M36 39 Q26 47 20 54 M44 39 Q54 47 60 54" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="40" cy="54" rx="7.5" ry="11"/>
+                    </g>
+                </svg>
+            `;
+        }
+
+        // --- QUEEN ANT SVG ---
+        const queenSVG = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                <g fill="#111111">
+                    <circle cx="40" cy="18" r="5"/>
+                    <path d="M38 16 Q34 10 30 10 M42 16 Q46 10 50 10" stroke="#111111" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="40" cy="30" rx="5" ry="7"/>
+                    <path d="M36 27 Q28 23 24 18 M44 27 Q52 23 56 18" stroke="#111111" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M36 30 Q25 30 20 32 M44 30 Q55 30 60 32" stroke="#111111" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M36 33 Q28 40 24 46 M44 33 Q52 40 56 46" stroke="#111111" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="40" cy="50" rx="8" ry="14"/>
+                </g>
+                <ellipse cx="32" cy="45" rx="6" ry="20" transform="rotate(25, 32, 45)" fill="rgba(220, 235, 255, 0.6)" stroke="#ffffff" stroke-width="1"/>
+                <ellipse cx="48" cy="45" rx="6" ry="20" transform="rotate(-25, 48, 45)" fill="rgba(220, 235, 255, 0.6)" stroke="#ffffff" stroke-width="1"/>
+            </svg>
+        `;
+
+        // --- INSECT TYPES ---
+        const insectTypes = [
+            {
+                name: 'Beetle',
+                size: 65,
+                foodColor: '#3a200d',
+                svg: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                        <g fill="#2b1704">
+                            <ellipse cx="40" cy="42" rx="16" ry="22"/>
+                            <circle cx="40" cy="18" r="9"/>
+                            <line x1="40" y1="22" x2="40" y2="64" stroke="#120a02" stroke-width="2"/>
+                            <path d="M31 12 Q22 4 16 10 M49 12 Q58 4 64 10" stroke="#120a02" stroke-width="2.5" fill="none"/>
+                            <path d="M25 35 Q10 30 5 40 M55 35 Q70 30 75 40 M25 45 Q8 48 5 58 M55 45 Q72 48 75 58 M25 55 Q12 65 10 72 M55 55 Q68 65 70 72" stroke="#120a02" stroke-width="2" fill="none"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                name: 'Caterpillar',
+                size: 70,
+                foodColor: '#4a7c2c',
+                svg: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                        <g fill="#5b8e31">
+                            <circle cx="40" cy="15" r="7" fill="#6ba336"/>
+                            <circle cx="40" cy="26" r="8" fill="#5b8e31"/>
+                            <circle cx="40" cy="38" r="8.5" fill="#4d7c27"/>
+                            <circle cx="40" cy="50" r="8" fill="#5b8e31"/>
+                            <circle cx="40" cy="62" r="7" fill="#6ba336"/>
+                            <circle cx="40" cy="71" r="5" fill="#4d7c27"/>
+                            <path d="M36 10 Q30 2 26 5 M44 10 Q50 2 54 5" stroke="#375b1a" stroke-width="2" fill="none"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                name: 'Fly',
+                size: 50,
+                foodColor: '#2b3036',
+                svg: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                        <g>
+                            <ellipse cx="40" cy="45" rx="10" ry="15" fill="#2b3036"/>
+                            <circle cx="40" cy="24" r="7" fill="#1b1e21"/>
+                            <circle cx="35" cy="22" r="3" fill="#cc2222"/>
+                            <circle cx="45" cy="22" r="3" fill="#cc2222"/>
+                            <ellipse cx="26" cy="38" rx="8" ry="18" transform="rotate(-30, 26, 38)" fill="rgba(200, 230, 255, 0.6)" stroke="#88bbee" stroke-width="1"/>
+                            <ellipse cx="54" cy="38" rx="8" ry="18" transform="rotate(30, 54, 38)" fill="rgba(200, 230, 255, 0.6)" stroke="#88bbee" stroke-width="1"/>
+                            <path d="M32 40 Q15 42 10 50 M48 40 Q65 42 70 50" stroke="#1b1e21" stroke-width="1.8" fill="none"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                name: 'Ladybug',
+                size: 55,
+                foodColor: '#991111',
+                svg: `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+                        <g>
+                            <circle cx="40" cy="22" r="8" fill="#111111"/>
+                            <ellipse cx="40" cy="46" rx="15" ry="18" fill="#e62222"/>
+                            <line x1="40" y1="28" x2="40" y2="64" stroke="#111111" stroke-width="2"/>
+                            <circle cx="32" cy="38" r="2.5" fill="#111111"/>
+                            <circle cx="48" cy="38" r="2.5" fill="#111111"/>
+                            <circle cx="30" cy="50" r="3" fill="#111111"/>
+                            <circle cx="50" cy="50" r="3" fill="#111111"/>
+                            <path d="M35 16 Q28 8 22 10 M45 16 Q52 8 58 10" stroke="#111111" stroke-width="2" fill="none"/>
+                        </g>
+                    </svg>
+                `
+            }
+        ];
+
+        const antColors = ['#4CAF50', '#111111', '#E53935', '#FDD835']; 
+        const antContainer = document.getElementById('ant-container');
+        const maxColonySize = 35; 
+        const colonyAnts = []; 
+
+        // --- QUEEN SETUP ---
+        const queen = document.createElement('div');
+        queen.className = 'queen-ant';
+        queen.innerHTML = queenSVG; 
+        
+        let queenX = window.innerWidth / 2;
+        let queenY = window.innerHeight / 2;
+        queen.style.left = queenX + 'px';
+        queen.style.top = queenY + 'px';
+        antContainer.appendChild(queen);
+
+        function moveQueen() {
+            const targetX = Math.random() * (window.innerWidth - 80);
+            const targetY = Math.random() * (window.innerHeight - 80);
+            const deltaX = targetX - queenX;
+            const deltaY = targetY - queenY;
+            const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90;
+
+            queen.style.transform = `rotate(${angle}deg)`;
+            queen.style.left = targetX + 'px';
+            queen.style.top = targetY + 'px';
+
+            queenX = targetX;
+            queenY = targetY;
+        }
+        setInterval(moveQueen, 6000);
+
+        function moveAnt(antObj, tx, ty, durationMs) {
+            const deltaX = tx - antObj.x;
+            const deltaY = ty - antObj.y;
+            const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90;
+
+            antObj.element.style.transition = `left ${durationMs}ms linear, top ${durationMs}ms linear, transform 0.5s ease-in-out, opacity 0.5s ease`;
+            antObj.element.style.transform = `scale(1) rotate(${angle}deg)`;
+            antObj.element.style.left = tx + 'px';
+            antObj.element.style.top = ty + 'px';
+
+            antObj.x = tx;
+            antObj.y = ty;
+        }
+
+        // --- EGG LAYING & NURSERY SYSTEM ---
+        function layEgg() {
+            const queenLivePosition = queen.getBoundingClientRect();
+            
+            const eggX = queenLivePosition.left + 35;
+            const eggY = queenLivePosition.top + 35;
+            
+            const egg = document.createElement('div');
+            egg.className = 'ant-egg';
+            egg.style.left = eggX + 'px'; 
+            egg.style.top = eggY + 'px';
+            antContainer.appendChild(egg);
+
+            // --- NEW: Remove egg after 1 minute (60,000 ms) ---
+            setTimeout(() => {
+                egg.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                egg.style.opacity = '0';
+                egg.style.transform = 'scale(0.1)';
+                setTimeout(() => {
+                    if (egg.parentElement) {
+                        egg.remove();
+                    }
+                }, 500);
+            }, 60000);
+
+            const freeAnts = colonyAnts.filter(a => a.mode === 'wander');
+            
+            if (freeAnts.length > 0) {
+                const freeAnt = freeAnts[Math.floor(Math.random() * freeAnts.length)];
+                
+                freeAnt.mode = 'busy';
+                clearTimeout(freeAnt.actionTimer); 
+                
+                moveAnt(freeAnt, eggX, eggY, 2000);
+                
+                freeAnt.actionTimer = setTimeout(() => {
+                    const nurseryX = 40 + Math.random() * 80;
+                    const nurseryY = 40 + Math.random() * 80;
+                    
+                    moveAnt(freeAnt, nurseryX, nurseryY, 3000);
+                    
+                    egg.style.transition = 'left 3s linear, top 3s linear';
+                    egg.style.left = nurseryX + 'px';
+                    egg.style.top = nurseryY + 'px';
+                    
+                    freeAnt.actionTimer = setTimeout(() => {
+                        freeAnt.mode = 'wander';
+                        freeAnt.walk();
+                        
+                        setTimeout(() => hatchNewAnt(nurseryX, nurseryY), 1500);
+                    }, 3000);
+                }, 2000);
+            } else {
+                setTimeout(() => hatchNewAnt(eggX, eggY), 4000);
+            }
+        }
+
+        setInterval(layEgg, 6000);
+
+        // --- QUEEN FEEDING SYSTEM ---
+        setInterval(() => {
+            const freeAnts = colonyAnts.filter(a => a.mode === 'wander');
+            
+            if (freeAnts.length > 0) {
+                const freeAnt = freeAnts[Math.floor(Math.random() * freeAnts.length)];
+                
+                freeAnt.mode = 'busy';
+                clearTimeout(freeAnt.actionTimer);
+                
+                const queenLivePosition = queen.getBoundingClientRect();
+                moveAnt(freeAnt, queenLivePosition.left + 20, queenLivePosition.top + 20, 3000);
+                
+                freeAnt.actionTimer = setTimeout(() => {
+                    freeAnt.actionTimer = setTimeout(() => {
+                        freeAnt.mode = 'wander';
+                        freeAnt.walk();
+                    }, 2000);
+                }, 3000);
+            }
+        }, 30000);
+
+        // --- HATCHING SYSTEM ---
+        function hatchNewAnt(x, y) {
+            if (colonyAnts.length >= maxColonySize) {
+                const oldestAnt = colonyAnts.shift();
+                clearTimeout(oldestAnt.actionTimer);
+                oldestAnt.element.style.opacity = '0';
+                setTimeout(() => oldestAnt.element.remove(), 500);
+            }
+            
+            const type = Math.random() < 0.25 ? 'soldier' : 'worker';
+            spawnAnt(x, y, type, true);
+        }
+
+        // --- SPAWNING SYSTEM ---
+        function spawnAnt(startX, startY, type = 'worker', isHatching = false) {
+            const ant = document.createElement('div');
+            
+            if (type === 'soldier') {
+                ant.className = 'soldier-ant';
+                const randomColor = antColors[Math.floor(Math.random() * antColors.length)];
+                ant.innerHTML = getSoldierSVG(randomColor);
+            } else {
+                ant.className = 'crawling-ant';
+                const randomColor = antColors[Math.floor(Math.random() * antColors.length)];
+                ant.innerHTML = getWorkerSVG(randomColor);
+            }
+            
+            let currentX = startX !== undefined ? startX : Math.random() * (window.innerWidth - 40);
+            let currentY = startY !== undefined ? startY : Math.random() * (window.innerHeight - 40);
+            
+            ant.style.left = currentX + 'px';
+            ant.style.top = currentY + 'px';
+            
+            if (isHatching) {
+                ant.style.transform = `scale(0.1)`;
+            }
+
+            antContainer.appendChild(ant);
+
+            const antObj = { 
+                element: ant, 
+                x: currentX, 
+                y: currentY,
+                type: type,
+                mode: 'wander',
+                actionTimer: null
+            };
+            
+            antObj.walk = function() {
+                if (antObj.mode !== 'wander' || !ant.parentElement) return; 
+                
+                const targetX = Math.random() * (window.innerWidth - 40);
+                const targetY = Math.random() * (window.innerHeight - 40);
+                const duration = 3000 + Math.random() * 2000;
+                
+                moveAnt(antObj, targetX, targetY, duration);
+
+                antObj.actionTimer = setTimeout(() => {
+                    antObj.walk();
+                }, duration);
+            }
+
+            colonyAnts.push(antObj);
+
+            setTimeout(() => antObj.walk(), 100);
+        }
+
+        // --- SINGLE INSECT INVASION SYSTEM ---
+        function spawnInsect() {
+            // Check if there is already an insect active on screen
+            if (document.querySelector('.insect')) return;
+
+            const attackers = colonyAnts.filter(a => a.mode === 'wander');
+            if (attackers.length === 0) return;
+
+            // Pick 1 random insect type from our insect list
+            const insectConfig = insectTypes[Math.floor(Math.random() * insectTypes.length)];
+
+            const insect = document.createElement('div');
+            insect.className = 'insect';
+            insect.style.position = 'absolute';
+            insect.style.width = insectConfig.size + 'px';
+            insect.style.height = insectConfig.size + 'px';
+            insect.style.transition = 'transform 0.5s ease, opacity 0.5s ease';
+            
+            const ix = 120 + Math.random() * (window.innerWidth - 240);
+            const iy = 120 + Math.random() * (window.innerHeight - 240);
+            
+            insect.style.left = ix + 'px';
+            insect.style.top = iy + 'px';
+            insect.innerHTML = insectConfig.svg;
+            antContainer.appendChild(insect);
+
+            // Command all available wandering ants to target this single insect
+            attackers.forEach(ant => {
+                ant.mode = 'busy';
+                clearTimeout(ant.actionTimer);
+                
+                const offsetX = (Math.random() - 0.5) * 50;
+                const offsetY = (Math.random() - 0.5) * 50;
+                moveAnt(ant, ix + offsetX, iy + offsetY, 2500);
+            });
+
+            // Trigger attack & bite animation on the single insect
+            setTimeout(() => {
+                insect.classList.add('biting-insect');
+
+                const biteInterval = setInterval(() => {
+                    attackers.forEach(ant => {
+                        const jitterX = ix + (Math.random() - 0.5) * 40;
+                        const jitterY = iy + (Math.random() - 0.5) * 40;
+                        moveAnt(ant, jitterX, jitterY, 120);
+                    });
+                }, 120);
+
+                setTimeout(() => {
+                    clearInterval(biteInterval);
+                    insect.classList.remove('biting-insect');
+                    insect.style.transform = 'scale(0.1) rotate(180deg)';
+                    insect.style.opacity = '0';
+
+                    setTimeout(() => {
+                        insect.remove();
+                        carryPartsToCorner(ix, iy, attackers, insectConfig.foodColor);
+                    }, 500);
+                }, 1500);
+
+            }, 2500);
+        }
+
+        // Carry insect parts to top-right corner with matching insect food colors
+        function carryPartsToCorner(startX, startY, attackers, foodColor) {
+            const cornerX = window.innerWidth - 80;
+            const cornerY = 20;
+
+            attackers.forEach((ant, index) => {
+                if (index > 6) {
+                    ant.mode = 'wander';
+                    ant.walk();
+                    return;
+                }
+
+                const part = document.createElement('div');
+                part.className = 'insect-part';
+                part.style.backgroundColor = foodColor || '#3d280b';
+                part.style.width = '12px';
+                part.style.height = '12px';
+                part.style.left = (startX + 20) + 'px';
+                part.style.top = (startY + 20) + 'px';
+                part.style.transition = 'left 3.5s linear, top 3.5s linear, opacity 0.5s ease';
+                antContainer.appendChild(part);
+
+                const targetX = cornerX + (Math.random() * 50);
+                const targetY = cornerY + (Math.random() * 50);
+
+                setTimeout(() => {
+                    moveAnt(ant, targetX, targetY, 3500);
+                    part.style.left = targetX + 'px';
+                    part.style.top = targetY + 'px';
+                }, 50);
+
+                setTimeout(() => {
+                    part.style.opacity = '0.4'; 
+                    ant.mode = 'wander';
+                    ant.walk();
+                }, 3600);
+            });
+        }
+
+        // Spawn exactly 1 insect every 30 seconds
+        setInterval(spawnInsect, 30000);
+        setTimeout(spawnInsect, 3000);
+
+        // --- SPAWN INITIAL COLONY ---
+        for (let i = 0; i < 12; i++) {
+            spawnAnt(undefined, undefined, 'worker');
+        }
+        for (let i = 0; i < 3; i++) {
+            spawnAnt(undefined, undefined, 'soldier');
+        }
+    </script>
+</body>
+</html>
